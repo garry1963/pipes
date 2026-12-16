@@ -1,0 +1,6 @@
+{
+  "name": "Pipes — Logic Network Puzzle",
+  "description": "A minimalist, colourful tap-to-rotate pipe connection puzzle game with 40 progressive levels designed for landscape play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
