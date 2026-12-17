@@ -17,26 +17,19 @@ function PipeGeometry({
   outerColor,
   bodyColor,
   coreColor,
-  showShimmer,
 }: {
   type: PipeType;
   outerColor: string;
   bodyColor: string;
   coreColor: string;
-  showShimmer: boolean;
 }) {
-  const renderPath = (
-    stroke: string,
-    width: number,
-    extraClass = ''
-  ) => {
+  const renderPath = (stroke: string, width: number) => {
     const common = {
       fill: 'none',
       stroke,
       strokeWidth: width,
       strokeLinecap: 'butt' as const,
       strokeLinejoin: 'round' as const,
-      className: extraClass,
     };
 
     switch (type) {
@@ -51,10 +44,7 @@ function PipeGeometry({
         return <path d="M 50 0 L 50 100" {...common} />;
       case 'elbow':
         return (
-          <path
-            d="M 50 0 L 50 24 Q 50 50 76 50 L 100 50"
-            {...common}
-          />
+          <path d="M 50 0 L 50 24 Q 50 50 76 50 L 100 50" {...common} />
         );
       case 'tee':
         return (
@@ -80,7 +70,6 @@ function PipeGeometry({
       {renderPath(outerColor, 34)}
       {renderPath(bodyColor, 26)}
       {renderPath(coreColor, 10)}
-      {showShimmer && renderPath('rgba(255,255,255,0.65)', 5, 'animate-flow-shimmer')}
     </g>
   );
 }
@@ -135,6 +124,7 @@ export const PipeSvg: React.FC<PipeSvgProps> = ({
           transition: animationsEnabled
             ? 'transform 165ms cubic-bezier(0.22, 1, 0.36, 1)'
             : 'none',
+          willChange: animationsEnabled ? 'transform' : 'auto',
         }}
       >
         <PipeGeometry
@@ -142,7 +132,6 @@ export const PipeSvg: React.FC<PipeSvgProps> = ({
           outerColor={outerColor}
           bodyColor={bodyColor}
           coreColor={coreColor}
-          showShimmer={isSolved && !isGhostHint && animationsEnabled}
         />
 
         {/* Subtle end-cap center detail */}

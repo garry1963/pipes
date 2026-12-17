@@ -61,6 +61,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [moves, setMoves] = useState<number>(0);
   const [hintIndex, setHintIndex] = useState<number | null>(null);
   const [hasReportedSolve, setHasReportedSolve] = useState<boolean>(false);
+  const [showCelebration, setShowCelebration] = useState<boolean>(false);
   const [showPauseModal, setShowPauseModal] = useState<boolean>(false);
 
   const prevConnectedCountRef = useRef<number>(0);
@@ -72,6 +73,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     setMoves(0);
     setHintIndex(null);
     setHasReportedSolve(false);
+    setShowCelebration(false);
     setShowPauseModal(false);
     const initialEval = evaluateBoard(
       level.pipeTypes,
@@ -95,7 +97,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     [level, rotations]
   );
 
-  // Detect puzzle completion & connection chimes
+  // Detect puzzle completion & connection chimes; delay visual pulse until final 90° rotation lands
   useEffect(() => {
     if (evaluation.isSolved && !hasReportedSolve) {
       setHasReportedSolve(true);
@@ -110,6 +112,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     }
     prevConnectedCountRef.current = evaluation.connectedCount;
   }, [evaluation.isSolved, evaluation.connectedCount, hasReportedSolve, moves, onLevelSolved]);
+
+  useEffect(() => {
+    if (!evaluation.isSolved) {
+      setShowCelebration(false);
+      return;
+    }
+    if (!settings.animationsEnabled) {
+      setShowCelebration(true);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setShowCelebration(true);
+    }, 175);
+    return () => window.clearTimeout(timer);
+  }, [evaluation.isSolved, settings.animationsEnabled]);
 
   // Clear active hint automatically if the hinted tile reaches its solution connectivity
   useEffect(() => {
@@ -164,6 +181,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     setMoves(0);
     setHintIndex(null);
     setHasReportedSolve(false);
+    setShowCelebration(false);
     const initialEval = evaluateBoard(
       level.pipeTypes,
       level.startingOrientations,
@@ -214,22 +232,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     (evaluation.connectedCount / evaluation.totalPipes) * 100
   );
 
-  // Compute responsive board sizing so 3x3..7x7 fit cleanly inside landscape tablet viewport
-  const boardMaxSize =
-    level.width <= 3
-      ? 'min(58vh, 72vw, 440px)'
-      : level.width === 4
-      ? 'min(62vh, 74vw, 480px)'
-      : level.width === 5
-      ? 'min(66vh, 76vw, 520px)'
-      : level.width === 6
-      ? 'min(68vh, 78vw, 550px)'
-      : 'min(70vh, 80vw, 580px)';
-
   return (
-    <div className="h-screen w-full flex flex-col justify-between bg-[#F4F6F9] text-slate-900 overflow-hidden select-none">
+    <div className="h-dvh w-full flex flex-col bg-[#F4F6F9] text-slate-900 overflow-hidden select-none">
       {/* Top Information Bar */}
-      <header className="w-full bg-white border-b border-slate-200/80 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 shrink-0">
+      <header className="w-full bg-white border-b border-slate-200/80 px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -385,171 +391,184 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       </header>
 
       {/* Central Puzzle Area */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-3 min-h-0 relative">
-        {/* Subtle progress bar above board */}
-        <div
-          className="w-full mb-2.5 flex items-center justify-between text-xs text-slate-500 font-medium"
-          style={{ maxWidth: boardMaxSize }}
-        >
-          <span>
-            {evaluation.isSolved
-              ? 'Network complete'
-              : `Tap any pipe to rotate clockwise`}
-          </span>
-          <span className="font-mono-nums">{progressPct}% linked</span>
+      <main className="flex-1 min-h-0 w-full flex flex-col items-center px-4 py-2 sm:py-3 gap-2 overflow-hidden">
+        {/* Fixed-height status / completion bar (prevents any layout shift on solve) */}
+        <div className="shrink-0 w-full max-w-2xl h-[54px] flex items-center justify-center">
+          {showCelebration ? (
+            <div className="w-full h-full bg-white border border-emerald-200 rounded-2xl px-3.5 sm:px-5 shadow-xs flex items-center justify-between gap-3 animate-completion-in">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
+                    {playMode === 'daily'
+                      ? 'Daily Challenge Completed'
+                      : playMode === 'weekly'
+                      ? 'Weekly Challenge Completed'
+                      : playMode === 'generated' || playMode === 'bank'
+                      ? `${level.title} Completed`
+                      : `Level ${level.id} Completed`}
+                  </h2>
+                  <p className="text-xs text-slate-600 font-mono-nums truncate">
+                    {moves} {moves === 1 ? 'move' : 'moves'}
+                    {bestMoves !== null ? ` · Best ${bestMoves}` : ''}
+                    {` · Par ${level.parMoves}`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Replay
+                </button>
+                {playMode === 'campaign' && hasNextLevel ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playButton();
+                      onNextLevel();
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Next Level</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : playMode === 'generated' || playMode === 'bank' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playButton();
+                      onOpenPuzzleBank();
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Puzzle Bank</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playButton();
+                      onBackToMenu();
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Main Menu</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="w-full max-w-[540px] flex flex-col justify-center gap-1.5">
+              <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>
+                  {evaluation.isSolved
+                    ? 'Network complete'
+                    : 'Tap any pipe to rotate clockwise'}
+                </span>
+                <span className="font-mono-nums">{progressPct}% linked</span>
+              </div>
+              <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-200 ${
+                    evaluation.isSolved ? 'bg-emerald-500' : 'bg-sky-500'
+                  }`}
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Puzzle Grid Container */}
+        {/* Auto-scaling container-query puzzle wrapper guarantees full header + footer visibility */}
         <div
-          className={`relative bg-white p-2.5 sm:p-3.5 rounded-2xl shadow-sm border transition-colors duration-300 ${
-            evaluation.isSolved
-              ? 'border-emerald-300 shadow-emerald-100/80'
-              : 'border-slate-200/90'
-          } ${
-            evaluation.isSolved && settings.animationsEnabled
-              ? 'animate-pipe-complete'
-              : ''
-          }`}
-          style={{
-            width: boardMaxSize,
-            height: boardMaxSize,
-          }}
+          className="flex-1 min-h-0 w-full flex items-center justify-center"
+          style={{ containerType: 'size' }}
         >
           <div
-            className="w-full h-full grid gap-1 sm:gap-1.5"
+            className={`relative bg-white p-2 sm:p-3 rounded-2xl shadow-sm border transition-colors duration-200 ${
+              showCelebration
+                ? 'border-emerald-300'
+                : 'border-slate-200/90'
+            } ${
+              showCelebration && settings.animationsEnabled
+                ? 'animate-pipe-complete'
+                : ''
+            }`}
             style={{
-              gridTemplateColumns: `repeat(${level.width}, minmax(0, 1fr))`,
-              gridTemplateRows: `repeat(${level.height}, minmax(0, 1fr))`,
+              width: 'min(100cqw, 100cqh, 560px)',
+              height: 'min(100cqw, 100cqh, 560px)',
             }}
           >
-            {level.pipeTypes.map((type, idx) => {
-              const isConnected = evaluation.connected[idx];
-              const isSource = idx === level.sourceIndex;
-              const isHinted = hintIndex === idx;
+            <div
+              className="w-full h-full grid gap-1 sm:gap-1.5"
+              style={{
+                gridTemplateColumns: `repeat(${level.width}, minmax(0, 1fr))`,
+                gridTemplateRows: `repeat(${level.height}, minmax(0, 1fr))`,
+              }}
+            >
+              {level.pipeTypes.map((type, idx) => {
+                const isConnected = evaluation.connected[idx];
+                const isSource = idx === level.sourceIndex;
+                const isHinted = hintIndex === idx;
 
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleTileTap(idx)}
-                  disabled={evaluation.isSolved}
-                  className={`relative w-full h-full rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                    evaluation.isSolved
-                      ? 'bg-emerald-50/70 cursor-default'
-                      : isHinted
-                      ? 'bg-amber-50 ring-2 ring-amber-400 cursor-pointer'
-                      : isConnected
-                      ? 'bg-sky-50/60 hover:bg-sky-50 active:scale-[0.97] cursor-pointer'
-                      : 'bg-slate-100/75 hover:bg-slate-100 active:scale-[0.97] cursor-pointer'
-                  }`}
-                  aria-label={`Pipe cell ${idx + 1}, ${type}${
-                    isSource ? ', water source' : ''
-                  }${isConnected ? ', connected' : ''}`}
-                >
-                  {/* Ghost solution preview when hinted */}
-                  {isHinted && (
-                    <div className="absolute inset-0">
-                      <PipeSvg
-                        type={type}
-                        rotationSteps={level.solutionOrientations[idx]}
-                        isConnected={false}
-                        isSolved={false}
-                        animationsEnabled={false}
-                        isGhostHint={true}
-                      />
-                    </div>
-                  )}
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleTileTap(idx)}
+                    disabled={evaluation.isSolved}
+                    className={`relative w-full h-full rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                      evaluation.isSolved
+                        ? 'bg-emerald-50/70 cursor-default'
+                        : isHinted
+                        ? 'bg-amber-50 ring-2 ring-amber-400 cursor-pointer'
+                        : isConnected
+                        ? 'bg-sky-50/60 hover:bg-sky-50 active:scale-[0.97] cursor-pointer'
+                        : 'bg-slate-100/75 hover:bg-slate-100 active:scale-[0.97] cursor-pointer'
+                    }`}
+                    aria-label={`Pipe cell ${idx + 1}, ${type}${
+                      isSource ? ', water source' : ''
+                    }${isConnected ? ', connected' : ''}`}
+                  >
+                    {/* Ghost solution preview when hinted */}
+                    {isHinted && (
+                      <div className="absolute inset-0">
+                        <PipeSvg
+                          type={type}
+                          rotationSteps={level.solutionOrientations[idx]}
+                          isConnected={false}
+                          isSolved={false}
+                          animationsEnabled={false}
+                          isGhostHint={true}
+                        />
+                      </div>
+                    )}
 
-                  <PipeSvg
-                    type={type}
-                    rotationSteps={rotations[idx] ?? 0}
-                    isConnected={isConnected}
-                    isSolved={evaluation.isSolved}
-                    isSource={isSource}
-                    animationsEnabled={settings.animationsEnabled}
-                    unmatchedPorts={evaluation.unmatchedPorts[idx]}
-                  />
-                </button>
-              );
-            })}
+                    <PipeSvg
+                      type={type}
+                      rotationSteps={rotations[idx] ?? 0}
+                      isConnected={isConnected}
+                      isSolved={evaluation.isSolved}
+                      isSource={isSource}
+                      animationsEnabled={settings.animationsEnabled}
+                      unmatchedPorts={evaluation.unmatchedPorts[idx]}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-
-        {/* Non-intrusive Completion Banner */}
-        {evaluation.isSolved && (
-          <div className="mt-3 w-full max-w-xl bg-white border border-emerald-200 rounded-2xl px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                  {playMode === 'daily'
-                    ? 'Daily Challenge Completed'
-                    : playMode === 'weekly'
-                    ? 'Weekly Challenge Completed'
-                    : playMode === 'generated' || playMode === 'bank'
-                    ? `${level.title} Completed`
-                    : `Level ${level.id} Completed`}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 font-mono-nums">
-                  {moves} {moves === 1 ? 'move' : 'moves'}
-                  {bestMoves !== null ? ` · Best ${bestMoves}` : ''}
-                  {` · Par ${level.parMoves}`}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 ml-auto">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors whitespace-nowrap cursor-pointer"
-              >
-                Replay
-              </button>
-              {playMode === 'campaign' && hasNextLevel ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playButton();
-                    onNextLevel();
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm transition-all whitespace-nowrap cursor-pointer shadow-xs"
-                >
-                  <span>Next Level</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : playMode === 'generated' || playMode === 'bank' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playButton();
-                    onOpenPuzzleBank();
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <span>Puzzle Bank</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playButton();
-                    onBackToMenu();
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <span>Main Menu</span>
-                </button>
-              )}
-            </div>
-          </div>
-        )}
       </main>
 
       {/* Bottom Control Bar */}
-      <footer className="w-full bg-white border-t border-slate-200/80 px-4 sm:px-8 py-3 flex items-center justify-center gap-3 sm:gap-5 shrink-0">
+      <footer className="w-full bg-white border-t border-slate-200/80 px-4 sm:px-8 py-2.5 flex items-center justify-center gap-3 sm:gap-5 shrink-0">
         <button
           type="button"
           onClick={handleUndo}
