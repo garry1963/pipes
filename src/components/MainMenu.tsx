@@ -328,6 +328,9 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                       rotationSteps={demoRotations[idx]}
                       isConnected={isConnected}
                       isSolved={demoEval.isSolved}
+                      showFlowAnimation={demoEval.isSolved}
+                      flowDistance={demoEval.distances[idx]}
+                      flowFromDir={demoEval.flowFromDir[idx]}
                       isSource={idx === 4}
                       animationsEnabled={settings.animationsEnabled}
                       unmatchedPorts={demoEval.unmatchedPorts[idx]}

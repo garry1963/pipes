@@ -170,6 +170,9 @@ export const HowToPlay: React.FC<HowToPlayProps> = ({
                     rotationSteps={pairRots[idx]}
                     isConnected={pairEval.connected[idx]}
                     isSolved={pairEval.isSolved}
+                    showFlowAnimation={pairEval.isSolved}
+                    flowDistance={pairEval.distances[idx]}
+                    flowFromDir={pairEval.flowFromDir[idx]}
                     isSource={idx === 0}
                     animationsEnabled={settings.animationsEnabled}
                     unmatchedPorts={pairEval.unmatchedPorts[idx]}
@@ -217,6 +220,9 @@ export const HowToPlay: React.FC<HowToPlayProps> = ({
                     rotationSteps={trioRots[idx]}
                     isConnected={trioEval.connected[idx]}
                     isSolved={trioEval.isSolved}
+                    showFlowAnimation={trioEval.isSolved}
+                    flowDistance={trioEval.distances[idx]}
+                    flowFromDir={trioEval.flowFromDir[idx]}
                     isSource={idx === 0}
                     animationsEnabled={settings.animationsEnabled}
                     unmatchedPorts={trioEval.unmatchedPorts[idx]}
@@ -276,6 +282,9 @@ export const HowToPlay: React.FC<HowToPlayProps> = ({
                     rotationSteps={miniRots[idx]}
                     isConnected={miniEval.connected[idx]}
                     isSolved={miniEval.isSolved}
+                    showFlowAnimation={miniEval.isSolved}
+                    flowDistance={miniEval.distances[idx]}
+                    flowFromDir={miniEval.flowFromDir[idx]}
                     isSource={idx === TUTORIAL_MINI_LEVEL.sourceIndex}
                     animationsEnabled={settings.animationsEnabled}
                     unmatchedPorts={miniEval.unmatchedPorts[idx]}

@@ -37,6 +37,8 @@ export interface SavedPuzzle extends LevelDefinition {
 
 export interface BoardEvaluation {
   connected: boolean[];
+  distances: number[];
+  flowFromDir: (Direction | null)[];
   unmatchedPorts: [boolean, boolean, boolean, boolean][];
   connectedCount: number;
   totalPipes: number;

@@ -92,6 +92,8 @@ export function evaluateBoard(
 ): BoardEvaluation {
   const totalPipes = width * height;
   const connected = new Array<boolean>(totalPipes).fill(false);
+  const distances = new Array<number>(totalPipes).fill(-1);
+  const flowFromDir = new Array<Direction | null>(totalPipes).fill(null);
   const unmatchedPorts: [boolean, boolean, boolean, boolean][] = Array.from(
     { length: totalPipes },
     () => [false, false, false, false]
@@ -132,6 +134,7 @@ export function evaluateBoard(
   const queue: number[] = [];
   if (sourceIndex >= 0 && sourceIndex < totalPipes) {
     connected[sourceIndex] = true;
+    distances[sourceIndex] = 0;
     queue.push(sourceIndex);
   }
 
@@ -152,9 +155,11 @@ export function evaluateBoard(
       const nc = c + DIR_DELTAS[dir].dc;
       if (nr < 0 || nr >= height || nc < 0 || nc >= width) continue;
       const nIdx = nr * width + nc;
-      const opp = (d + 2) % 4;
+      const opp = ((d + 2) % 4) as Direction;
       if (portsByCell[nIdx][opp] && !connected[nIdx]) {
         connected[nIdx] = true;
+        distances[nIdx] = distances[curr] + 1;
+        flowFromDir[nIdx] = opp;
         queue.push(nIdx);
       }
     }
@@ -164,6 +169,8 @@ export function evaluateBoard(
 
   return {
     connected,
+    distances,
+    flowFromDir,
     unmatchedPorts,
     connectedCount,
     totalPipes,

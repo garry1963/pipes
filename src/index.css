@@ -36,7 +36,7 @@
     transform: scale(1);
   }
   45% {
-    transform: scale(1.022);
+    transform: scale(1.018);
   }
   100% {
     transform: scale(1);
@@ -54,18 +54,69 @@
   }
 }
 
+@keyframes water-stream-flow {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes water-surge-tile {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes source-ripple-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
 .animate-pipe-complete {
-  animation: pipe-complete-pulse 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: pipe-complete-pulse 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform;
 }
 
 .animate-completion-in {
-  animation: completion-fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: completion-fade-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-water-stream {
+  stroke-dasharray: 6 18;
+  stroke-linecap: round;
+  animation: water-stream-flow 0.85s linear infinite;
+}
+
+.animate-water-surge {
+  animation: water-surge-tile 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-source-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: source-ripple-ring 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-pipe-complete,
-  .animate-completion-in {
+  .animate-completion-in,
+  .animate-water-stream,
+  .animate-water-surge,
+  .animate-source-ripple {
     animation: none !important;
   }
 }
