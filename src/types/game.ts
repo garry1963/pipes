@@ -7,6 +7,7 @@ export type DifficultyTier = 'Beginner' | 'Easy' | 'Medium' | 'Hard' | 'Expert';
 export type ScreenView =
   | 'TITLE_MENU'
   | 'PLAYING'
+  | 'TANK_TRANSFER'
   | 'LEVEL_SELECT'
   | 'PUZZLE_BANK'
   | 'STATISTICS'
@@ -78,6 +79,8 @@ export interface PlayerProgress {
   lastWeeklyCompletedWeek: string | null;
   weeklyBestMoves: Record<string, number>;
   savedPuzzles: SavedPuzzle[];
+  tankTransferWins: number;
+  tankTransferBestWaterPct: number | null;
 }
 
 export interface GameSettings {

@@ -5,6 +5,7 @@ import {
   Calendar,
   CalendarDays,
   CheckCircle2,
+  Droplets,
   Flame,
   Grid3X3,
   Play,
@@ -34,6 +35,7 @@ interface MainMenuProps {
   onContinueGame: () => void;
   onPlayDaily: () => void;
   onPlayWeekly: () => void;
+  onOpenTankTransfer: () => void;
   onOpenLevelSelect: () => void;
   onOpenPuzzleBank: () => void;
   onOpenStatistics: () => void;
@@ -62,6 +64,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onContinueGame,
   onPlayDaily,
   onPlayWeekly,
+  onOpenTankTransfer,
   onOpenLevelSelect,
   onOpenPuzzleBank,
   onOpenStatistics,
@@ -212,8 +215,42 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               </button>
             </div>
 
+            {/* Tank Transfer Challenge Entry */}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.unlock();
+                soundEngine.playButton();
+                onOpenTankTransfer();
+              }}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-teal-50/80 hover:bg-teal-50 active:scale-[0.98] border border-teal-200/90 text-slate-900 transition-all cursor-pointer"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                  <Droplets className="w-5 h-5" />
+                </span>
+                <span className="text-left min-w-0">
+                  <span className="block font-display font-bold text-sm sm:text-base text-slate-900 leading-tight truncate">
+                    Tank Transfer
+                  </span>
+                  <span className="block text-xs text-teal-800/80 truncate">
+                    Connect Tank 1 to Tank 2 before it drains
+                  </span>
+                </span>
+              </span>
+              <span className="text-xs font-mono-nums font-semibold text-teal-700 whitespace-nowrap shrink-0">
+                {progress.tankTransferWins > 0
+                  ? `${progress.tankTransferWins} wins${
+                      progress.tankTransferBestWaterPct !== null
+                        ? ` · Best ${progress.tankTransferBestWaterPct}%`
+                        : ''
+                    }`
+                  : 'Play'}
+              </span>
+            </button>
+
             {/* Secondary Grid */}
-            <div className="grid grid-cols-2 gap-3 mt-1">
+            <div className="grid grid-cols-2 gap-3 mt-0.5">
               <button
                 type="button"
                 onClick={() => {

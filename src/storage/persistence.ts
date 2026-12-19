@@ -32,6 +32,8 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   lastWeeklyCompletedWeek: null,
   weeklyBestMoves: {},
   savedPuzzles: [],
+  tankTransferWins: 0,
+  tankTransferBestWaterPct: null,
 };
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -117,6 +119,14 @@ export function loadProgress(): PlayerProgress {
           ? (parsed.weeklyBestMoves as Record<string, number>)
           : {},
       savedPuzzles,
+      tankTransferWins:
+        typeof parsed.tankTransferWins === 'number'
+          ? parsed.tankTransferWins
+          : 0,
+      tankTransferBestWaterPct:
+        typeof parsed.tankTransferBestWaterPct === 'number'
+          ? parsed.tankTransferBestWaterPct
+          : null,
     };
   } catch {
     return {

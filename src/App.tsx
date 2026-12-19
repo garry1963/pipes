@@ -7,6 +7,7 @@ import { MainMenu } from './components/MainMenu';
 import { PuzzleBankScreen } from './components/PuzzleBankScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 import { StatisticsScreen } from './components/StatisticsScreen';
+import { TankTransferScreen } from './components/TankTransferScreen';
 import {
   getDailyChallengeLevel,
   getIsoWeekKey,
@@ -316,6 +317,18 @@ export default function App() {
     [session]
   );
 
+  const handleTankTransferWin = useCallback((waterSavedPct: number) => {
+    setProgress((prev) => ({
+      ...prev,
+      tankTransferWins: prev.tankTransferWins + 1,
+      tankTransferBestWaterPct:
+        prev.tankTransferBestWaterPct === null
+          ? waterSavedPct
+          : Math.max(prev.tankTransferBestWaterPct, waterSavedPct),
+      totalPuzzlesCompleted: prev.totalPuzzlesCompleted + 1,
+    }));
+  }, []);
+
   const handleToggleSound = useCallback(() => {
     setSettings((prev) => ({
       ...prev,
@@ -371,6 +384,20 @@ export default function App() {
           onHintUsed={handleHintUsed}
           onLevelSolved={handleLevelSolved}
           onNextLevel={() => startCampaignLevel(session.level.id + 1)}
+        />
+      );
+
+    case 'TANK_TRANSFER':
+      return (
+        <TankTransferScreen
+          settings={settings}
+          wins={progress.tankTransferWins}
+          bestWaterPct={progress.tankTransferBestWaterPct}
+          onToggleSound={handleToggleSound}
+          onMoveRecorded={handleMoveRecorded}
+          onHintUsed={handleHintUsed}
+          onWin={handleTankTransferWin}
+          onBackToMenu={() => setScreen('TITLE_MENU')}
         />
       );
 
@@ -433,6 +460,7 @@ export default function App() {
           onContinueGame={() => startCampaignLevel(progress.currentLevel)}
           onPlayDaily={startDailyChallenge}
           onPlayWeekly={startWeeklyChallenge}
+          onOpenTankTransfer={() => setScreen('TANK_TRANSFER')}
           onOpenLevelSelect={() => setScreen('LEVEL_SELECT')}
           onOpenPuzzleBank={() => setScreen('PUZZLE_BANK')}
           onOpenStatistics={() => setScreen('STATISTICS')}
